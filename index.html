@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Range Exotics | Luxury & Exotic Car Rentals</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="logo">
+                <span class="logo-icon">&#9830;</span> A-RANGE <span class="logo-sub">EXOTICS</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#hero" class="nav-link active" data-section="hero">Home</a></li>
+                <li><a href="#showroom" class="nav-link" data-section="showroom">Showroom</a></li>
+                <li><a href="#about" class="nav-link" data-section="about">About</a></li>
+                <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn-accessibility" id="accessibilityBtn" title="Accessibility Options">
+                    <i class="fas fa-universal-access"></i>
+                </button>
+                <button class="btn-lang" id="langBtn" title="Language">
+                    <i class="fas fa-globe"></i> EN
+                </button>
+                <button class="btn-cart" id="cartBtn" title="Shopping Cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+                <button class="btn-outline" id="loginBtn">Log In</button>
+                <button class="btn-primary" id="signupBtn">Sign Up</button>
+            </div>
+            <button class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Accessibility Panel -->
+    <div class="accessibility-panel" id="accessibilityPanel">
+        <h3><i class="fas fa-universal-access"></i> Accessibility</h3>
+        <div class="access-option">
+            <label>Font Size</label>
+            <div class="access-controls">
+                <button onclick="changeFontSize(-1)">A-</button>
+                <button onclick="changeFontSize(0)">A</button>
+                <button onclick="changeFontSize(1)">A+</button>
+            </div>
+        </div>
+        <div class="access-option">
+            <label>High Contrast</label>
+            <label class="switch">
+                <input type="checkbox" id="contrastToggle" onchange="toggleContrast()">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="access-option">
+            <label>Dyslexia Font</label>
+            <label class="switch">
+                <input type="checkbox" id="dyslexiaToggle" onchange="toggleDyslexia()">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Language Panel -->
+    <div class="lang-panel" id="langPanel">
+        <h3><i class="fas fa-globe"></i> Language</h3>
+        <button class="lang-option active" onclick="setLanguage('en')">English</button>
+        <button class="lang-option" onclick="setLanguage('es')">Espa&ntilde;ol</button>
+        <button class="lang-option" onclick="setLanguage('ar')">&#1593;&#1585;&#1576;&#1610;</button>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="section hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <p class="hero-tagline" data-i18n="heroTagline">PREMIUM LUXURY EXPERIENCES</p>
+            <h1 class="hero-title" data-i18n="heroTitle">Drive Your <span class="gold">Dream</span></h1>
+            <p class="hero-desc" data-i18n="heroDesc">Experience the world's most exclusive vehicles. From Lamborghinis to Rolls-Royces, your next adventure starts here.</p>
+            <div class="hero-buttons">
+                <a href="#showroom" class="btn-primary btn-lg" data-i18n="browseShowroom">Browse Showroom</a>
+                <a href="#about" class="btn-outline btn-lg" data-i18n="learnMore">Learn More</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-num">50+</span>
+                    <span class="stat-label" data-i18n="statCars">Exotic Cars</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-num">10K+</span>
+                    <span class="stat-label" data-i18n="statClients">Happy Clients</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-num">24/7</span>
+                    <span class="stat-label" data-i18n="statSupport">Support</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showroom Section -->
+    <section id="showroom" class="section">
+        <div class="container">
+            <h2 class="section-title" data-i18n="showroomTitle">Our <span class="gold">Showroom</span></h2>
+            <p class="section-subtitle" data-i18n="showroomSubtitle">Browse our collection of the world's finest automobiles</p>
+
+            <!-- Search and Filter -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search cars..." data-i18n-placeholder="searchPlaceholder">
+                </div>
+                <div class="filter-group">
+                    <select id="brandFilter">
+                        <option value="all" data-i18n="allBrands">All Brands</option>
+                        <option value="lamborghini">Lamborghini</option>
+                        <option value="ferrari">Ferrari</option>
+                        <option value="porsche">Porsche</option>
+                        <option value="mclaren">McLaren</option>
+                        <option value="rolls-royce">Rolls-Royce</option>
+                        <option value="bentley">Bentley</option>
+                    </select>
+                    <select id="typeFilter">
+                        <option value="all" data-i18n="allTypes">All Types</option>
+                        <option value="sports" data-i18n="sports">Sports</option>
+                        <option value="suv" data-i18n="suv">SUV</option>
+                        <option value="sedan" data-i18n="sedan">Sedan</option>
+                        <option value="convertible" data-i18n="convertible">Convertible</option>
+                    </select>
+                    <select id="priceFilter">
+                        <option value="all" data-i18n="allPrices">All Prices</option>
+                        <option value="0-500">$0 - $500/day</option>
+                        <option value="500-1000">$500 - $1,000/day</option>
+                        <option value="1000+">$1,000+/day</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Car Grid -->
+            <div class="car-grid" id="carGrid">
+                <!-- Cars injected by JS -->
+            </div>
+
+            <p class="no-results" id="noResults" style="display:none" data-i18n="noResults">No cars match your search. Try adjusting your filters.</p>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section about-section">
+        <div class="container">
+            <h2 class="section-title" data-i18n="aboutTitle">About <span class="gold">A-Range Exotics</span></h2>
+            <div class="about-grid">
+                <div class="about-text">
+                    <p data-i18n="aboutP1">A-Range Exotics is the premier destination for luxury and exotic car rentals. We provide an unparalleled driving experience with our hand-picked fleet of the world's most desirable automobiles.</p>
+                    <p data-i18n="aboutP2">Whether it's a weekend getaway, a special occasion, or simply the thrill of driving a supercar, we make it effortless. Our concierge service ensures every detail is taken care of.</p>
+                    <div class="about-features">
+                        <div class="feature">
+                            <i class="fas fa-shield-alt"></i>
+                            <div>
+                                <h4 data-i18n="featureInsurance">Full Insurance</h4>
+                                <p data-i18n="featureInsuranceDesc">Comprehensive coverage on every rental</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-truck"></i>
+                            <div>
+                                <h4 data-i18n="featureDelivery">Door-to-Door Delivery</h4>
+                                <p data-i18n="featureDeliveryDesc">We bring the car to you</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-headset"></i>
+                            <div>
+                                <h4 data-i18n="featureSupport">24/7 Concierge</h4>
+                                <p data-i18n="featureSupportDesc">Always available to assist you</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <div class="about-img-placeholder">
+                        <i class="fas fa-car-side"></i>
+                        <p>A-RANGE EXOTICS</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+        <div class="container">
+            <h2 class="section-title" data-i18n="contactTitle">Get In <span class="gold">Touch</span></h2>
+            <p class="section-subtitle" data-i18n="contactSubtitle">Have questions? We'd love to hear from you.</p>
+            <div class="contact-grid">
+                <form class="contact-form" id="contactForm">
+                    <div class="form-row">
+                        <input type="text" placeholder="Your Name" required data-i18n-placeholder="yourName">
+                        <input type="email" placeholder="Your Email" required data-i18n-placeholder="yourEmail">
+                    </div>
+                    <input type="text" placeholder="Subject" data-i18n-placeholder="subject">
+                    <textarea placeholder="Your Message" rows="5" required data-i18n-placeholder="yourMessage"></textarea>
+                    <button type="submit" class="btn-primary btn-lg" data-i18n="sendMessage">Send Message</button>
+                </form>
+                <div class="contact-info">
+                    <div class="info-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h4 data-i18n="location">Location</h4>
+                        <p>123 Luxury Lane, Beverly Hills, CA 90210</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-phone"></i>
+                        <h4 data-i18n="phone">Phone</h4>
+                        <p>(555) 123-4567</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-envelope"></i>
+                        <h4 data-i18n="emailLabel">Email</h4>
+                        <p>info@arangeexotics.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="logo"><span class="logo-icon">&#9830;</span> A-RANGE <span class="logo-sub">EXOTICS</span></span>
+                    <p data-i18n="footerDesc">Premium luxury & exotic car rental experiences.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="#hero">Home</a>
+                    <a href="#showroom">Showroom</a>
+                    <a href="#about">About</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Follow Us</h4>
+                    <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+                    <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+                    <a href="#"><i class="fab fa-twitter"></i> Twitter</a>
+                    <a href="#"><i class="fab fa-youtube"></i> YouTube</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 A-Range Exotics. All rights reserved.</p>
+                <p class="team-credit">Built by Jon Avalos, Gerard Padilla & Saeed Alrashdi</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+            <h2 data-i18n="loginTitle">Welcome Back</h2>
+            <p class="modal-subtitle" data-i18n="loginSubtitle">Log in to your A-Range account</p>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label data-i18n="emailLabel">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="password">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn-primary btn-full" data-i18n="loginBtn">Log In</button>
+            </form>
+            <p class="modal-switch" data-i18n="noAccount">Don't have an account? <a href="#" onclick="switchModal('loginModal','signupModal')">Sign Up</a></p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signupModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('signupModal')">&times;</button>
+            <h2 data-i18n="signupTitle">Create Account</h2>
+            <p class="modal-subtitle" data-i18n="signupSubtitle">Join A-Range Exotics today</p>
+            <form id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="firstName">First Name</label>
+                        <input type="text" required placeholder="Jon">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lastName">Last Name</label>
+                        <input type="text" required placeholder="Avalos">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="emailLabel">Email</label>
+                    <input type="email" required placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="password">Password</label>
+                    <input type="password" required placeholder="Create a password" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="confirmPassword">Confirm Password</label>
+                    <input type="password" required placeholder="Confirm your password">
+                </div>
+                <button type="submit" class="btn-primary btn-full" data-i18n="signupBtn">Create Account</button>
+            </form>
+            <p class="modal-switch" data-i18n="haveAccount">Already have an account? <a href="#" onclick="switchModal('signupModal','loginModal')">Log In</a></p>
+        </div>
+    </div>
+
+    <!-- Car Detail Modal -->
+    <div class="modal-overlay" id="carDetailModal">
+        <div class="modal modal-lg">
+            <button class="modal-close" onclick="closeModal('carDetailModal')">&times;</button>
+            <div class="car-detail" id="carDetailContent">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('bookingModal')">&times;</button>
+            <h2 data-i18n="bookingTitle">Book Your Ride</h2>
+            <div id="bookingContent">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> <span data-i18n="cartTitle">Your Cart</span></h3>
+            <button class="cart-close" id="cartClose">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p class="cart-empty" id="cartEmpty" data-i18n="cartEmpty">Your cart is empty</p>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display:none;">
+            <div class="cart-total">
+                <span data-i18n="cartTotal">Total</span>
+                <span class="cart-total-price" id="cartTotalPrice">$0</span>
+            </div>
+            <button class="btn-primary btn-full" onclick="openCheckout()" data-i18n="proceedCheckout">Proceed to Checkout</button>
+            <button class="btn-outline btn-full cart-clear-btn" onclick="clearCart()" data-i18n="clearCart">Clear Cart</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal modal-lg">
+            <button class="modal-close" onclick="closeModal('checkoutModal')">&times;</button>
+            <h2 data-i18n="checkoutTitle">Checkout</h2>
+            <p class="modal-subtitle" data-i18n="checkoutSubtitle">Review your rentals and complete your order</p>
+            <div id="checkoutContent">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
