@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A-Range Exotics | Luxury & Exotic Car Rentals</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
@@ -122,9 +122,8 @@
                         <option value="lamborghini">Lamborghini</option>
                         <option value="ferrari">Ferrari</option>
                         <option value="porsche">Porsche</option>
-                        <option value="mclaren">McLaren</option>
                         <option value="rolls-royce">Rolls-Royce</option>
-                        <option value="bentley">Bentley</option>
+                        <option value="mercedes-benz">Mercedes-Benz</option>
                     </select>
                     <select id="typeFilter">
                         <option value="all" data-i18n="allTypes">All Types</option>
@@ -290,24 +289,24 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label data-i18n="firstName">First Name</label>
-                        <input type="text" required placeholder="Jon">
+                        <input type="text" id="signupFirstName" required placeholder="Jon">
                     </div>
                     <div class="form-group">
                         <label data-i18n="lastName">Last Name</label>
-                        <input type="text" required placeholder="Avalos">
+                        <input type="text" id="signupLastName" required placeholder="Avalos">
                     </div>
                 </div>
                 <div class="form-group">
                     <label data-i18n="emailLabel">Email</label>
-                    <input type="email" required placeholder="you@example.com">
+                    <input type="email" id="signupEmail" required placeholder="you@example.com">
                 </div>
                 <div class="form-group">
                     <label data-i18n="password">Password</label>
-                    <input type="password" required placeholder="Create a password" minlength="6">
+                    <input type="password" id="signupPassword" required placeholder="Create a password" minlength="6">
                 </div>
                 <div class="form-group">
                     <label data-i18n="confirmPassword">Confirm Password</label>
-                    <input type="password" required placeholder="Confirm your password">
+                    <input type="password" id="signupConfirmPassword" required placeholder="Confirm your password">
                 </div>
                 <button type="submit" class="btn-primary btn-full" data-i18n="signupBtn">Create Account</button>
             </form>
@@ -368,9 +367,28 @@
         </div>
     </div>
 
+    <!-- Chatbot -->
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <h4><i class="fas fa-robot"></i> <span data-i18n="chatbotTitle">A-Range Bot</span></h4>
+            <button class="chatbot-close" onclick="toggleChatbot()">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-msg bot-msg">
+                <p data-i18n="chatbotGreeting">Hi! How can I help you today?</p>
+            </div>
+        </div>
+        <div class="chatbot-quick-replies" id="chatbotQuickReplies">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+    <button class="chatbot-btn" id="chatbotBtn" onclick="toggleChatbot()">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
     <!-- Toast Notification -->
     <div class="toast" id="toast"></div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
 </html>

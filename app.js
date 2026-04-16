@@ -12,7 +12,7 @@ const cars = [
         type: "sports",
         price: 1200,
         emoji: "🏎️",
-        image: "images/cars/huracan-evo.svg",
+        image: "images/cars/huracan-evo.png",
         color: "#e8c84a",
         hp: 631,
         speed: "202 mph",
@@ -24,21 +24,21 @@ const cars = [
     },
     {
         id: 2,
-        name: "SF90 Stradale",
-        brand: "Ferrari",
-        brandKey: "ferrari",
-        type: "sports",
-        price: 1500,
-        emoji: "🏎️",
-        image: "images/cars/sf90-stradale.svg",
-        color: "#dc143c",
-        hp: 986,
-        speed: "211 mph",
-        acceleration: "2.5s 0-60",
-        transmission: "8-Speed DCT",
-        seats: 2,
-        badge: "New",
-        desc: "Ferrari's first plug-in hybrid supercar delivers nearly 1000 horsepower. The SF90 Stradale redefines what a road-legal Ferrari can do."
+        name: "Cullinan",
+        brand: "Rolls-Royce",
+        brandKey: "rolls-royce",
+        type: "suv",
+        price: 2000,
+        emoji: "🚙",
+        image: "images/cars/cullinan.png",
+        color: "#0d1b2a",
+        hp: 563,
+        speed: "155 mph",
+        acceleration: "4.8s 0-60",
+        transmission: "8-Speed Auto",
+        seats: 5,
+        badge: "Luxury",
+        desc: "The Cullinan is the Rolls-Royce of SUVs — quite literally. Effortless everywhere, it brings unmatched luxury to any terrain."
     },
     {
         id: 3,
@@ -46,9 +46,9 @@ const cars = [
         brand: "Porsche",
         brandKey: "porsche",
         type: "sports",
-        price: 800,
+        price: 850,
         emoji: "🚗",
-        image: "images/cars/911-turbo-s.svg",
+        image: "images/cars/911-turbo-s.png",
         color: "#333333",
         hp: 640,
         speed: "205 mph",
@@ -60,111 +60,39 @@ const cars = [
     },
     {
         id: 4,
-        name: "720S Spider",
-        brand: "McLaren",
-        brandKey: "mclaren",
-        type: "convertible",
-        price: 1100,
-        emoji: "🏎️",
-        image: "images/cars/720s-spider.svg",
-        color: "#ff6600",
-        hp: 710,
-        speed: "212 mph",
-        acceleration: "2.8s 0-60",
-        transmission: "7-Speed SSG",
-        seats: 2,
-        badge: "Hot",
-        desc: "The 720S Spider offers the full McLaren supercar experience with the roof down. Its retractable hardtop transforms the car in just 11 seconds."
+        name: "G63 AMG",
+        brand: "Mercedes-Benz",
+        brandKey: "mercedes-benz",
+        type: "suv",
+        price: 950,
+        emoji: "🚙",
+        image: "images/cars/g63-amg.png",
+        color: "#1a1a1a",
+        hp: 577,
+        speed: "137 mph",
+        acceleration: "4.5s 0-60",
+        transmission: "9-Speed Auto",
+        seats: 5,
+        badge: "Iconic",
+        desc: "The Mercedes-Benz G63 AMG combines iconic boxy design with a handcrafted AMG 4.0L V8 Biturbo engine. 577 HP of pure luxury off-road capability."
     },
     {
         id: 5,
-        name: "Ghost",
-        brand: "Rolls-Royce",
-        brandKey: "rolls-royce",
-        type: "sedan",
-        price: 950,
-        emoji: "🚘",
-        image: "images/cars/ghost.svg",
-        color: "#1a1a2e",
-        hp: 563,
-        speed: "155 mph",
-        acceleration: "4.6s 0-60",
-        transmission: "8-Speed Auto",
-        seats: 5,
-        badge: "Luxury",
-        desc: "The Ghost is the most technologically advanced Rolls-Royce ever. A minimalist design philosophy meets uncompromising luxury in every detail."
-    },
-    {
-        id: 6,
-        name: "Continental GT",
-        brand: "Bentley",
-        brandKey: "bentley",
-        type: "sports",
-        price: 700,
-        emoji: "🚗",
-        image: "images/cars/continental-gt.svg",
-        color: "#2d5a27",
-        hp: 542,
-        speed: "198 mph",
-        acceleration: "3.5s 0-60",
-        transmission: "8-Speed DCT",
-        seats: 4,
-        badge: "",
-        desc: "The Continental GT is the definitive grand tourer. Hand-crafted luxury meets breathtaking W12 performance for the ultimate road trip companion."
-    },
-    {
-        id: 7,
-        name: "Urus",
-        brand: "Lamborghini",
-        brandKey: "lamborghini",
-        type: "suv",
-        price: 900,
-        emoji: "🚙",
-        image: "images/cars/urus.svg",
-        color: "#ffd700",
-        hp: 641,
-        speed: "190 mph",
-        acceleration: "3.5s 0-60",
-        transmission: "8-Speed Auto",
-        seats: 5,
-        badge: "SUV",
-        desc: "The world's first Super Sport Utility Vehicle. The Urus combines Lamborghini DNA with the versatility of an SUV for an unprecedented driving experience."
-    },
-    {
-        id: 8,
         name: "F8 Tributo",
         brand: "Ferrari",
         brandKey: "ferrari",
         type: "sports",
         price: 1300,
         emoji: "🏎️",
-        image: "images/cars/f8-tributo.svg",
+        image: "images/cars/f8-tributo.png",
         color: "#ff2800",
         hp: 710,
         speed: "211 mph",
         acceleration: "2.9s 0-60",
         transmission: "7-Speed DCT",
         seats: 2,
-        badge: "",
+        badge: "Exotic",
         desc: "A tribute to Ferrari's illustrious V8 heritage. The F8 Tributo is the most powerful V8 in Ferrari history, delivering pure driving excitement."
-    },
-    {
-        id: 9,
-        name: "Cullinan",
-        brand: "Rolls-Royce",
-        brandKey: "rolls-royce",
-        type: "suv",
-        price: 1100,
-        emoji: "🚙",
-        image: "images/cars/cullinan.svg",
-        color: "#0d1b2a",
-        hp: 563,
-        speed: "155 mph",
-        acceleration: "4.8s 0-60",
-        transmission: "8-Speed Auto",
-        seats: 5,
-        badge: "Luxury",
-        desc: "The Cullinan is the Rolls-Royce of SUVs — quite literally. Effortless everywhere, it brings unmatched luxury to any terrain."
     }
 ];
 
@@ -248,7 +176,14 @@ const translations = {
         orderPlaced: "Order placed successfully! Check your email for confirmation.",
         pickupDateLabel: "Pick-up",
         returnDateLabel: "Return",
-        locationLabel: "Location"
+        locationLabel: "Location",
+        chatbotTitle: "A-Range Bot",
+        chatbotGreeting: "Hi! How can I help you today?",
+        faqAge: "You must be at least 25 years old to rent our vehicles.",
+        faqDeposit: "A security deposit of $1,000 to $5,000 is required depending on the vehicle.",
+        faqInsurance: "Full comprehensive insurance is included with all rentals.",
+        faqDelivery: "Yes, we offer door-to-door delivery within a 50-mile radius.",
+        faqSupport: "Please contact us at info@arangeexotics.com or call (555) 123-4567."
     },
     es: {
         heroTagline: "EXPERIENCIAS DE LUJO PREMIUM",
@@ -328,7 +263,14 @@ const translations = {
         orderPlaced: "\u00a1Pedido realizado con \u00e9xito! Revisa tu correo para la confirmaci\u00f3n.",
         pickupDateLabel: "Recogida",
         returnDateLabel: "Devoluci\u00f3n",
-        locationLabel: "Ubicaci\u00f3n"
+        locationLabel: "Ubicaci\u00f3n",
+        chatbotTitle: "Bot A-Range",
+        chatbotGreeting: "\u00a1Hola! \u00bfC\u00f3mo puedo ayudarte hoy?",
+        faqAge: "Debes tener al menos 25 a\u00f1os para alquilar nuestros veh\u00edculos.",
+        faqDeposit: "Se requiere un dep\u00f3sito de seguridad de $1,000 a $5,000 dependiendo del veh\u00edculo.",
+        faqInsurance: "Seguro integral completo est\u00e1 incluido con todos los alquileres.",
+        faqDelivery: "S\u00ed, ofrecemos entrega a domicilio dentro de un radio de 50 millas.",
+        faqSupport: "Comun\u00edcate con nosotros en info@arangeexotics.com o llama al (555) 123-4567."
     },
     ar: {
         heroTagline: "\u062a\u062c\u0627\u0631\u0628 \u0641\u0627\u062e\u0631\u0629 \u0645\u0645\u064a\u0632\u0629",
@@ -408,21 +350,130 @@ const translations = {
         orderPlaced: "\u062a\u0645 \u062a\u0642\u062f\u064a\u0645 \u0627\u0644\u0637\u0644\u0628 \u0628\u0646\u062c\u0627\u062d! \u062a\u062d\u0642\u0642 \u0645\u0646 \u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a.",
         pickupDateLabel: "\u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645",
         returnDateLabel: "\u0627\u0644\u0625\u0631\u062c\u0627\u0639",
-        locationLabel: "\u0627\u0644\u0645\u0648\u0642\u0639"
+        locationLabel: "\u0627\u0644\u0645\u0648\u0642\u0639",
+        chatbotTitle: "\u0628\u0648\u062a A-Range",
+        chatbotGreeting: "\u0645\u0631\u062d\u0628\u0627\u064b! \u0643\u064a\u0641 \u064a\u0645\u0643\u0646\u0646\u064a \u0645\u0633\u0627\u0639\u062f\u062a\u0643 \u0627\u0644\u064a\u0648\u0645\u061f",
+        faqAge: "\u064a\u062c\u0628 \u0623\u0646 \u0644\u0627 \u064a\u0642\u0644 \u0639\u0645\u0631\u0643 \u0639\u0646 25 \u0639\u0627\u0645\u064b\u0627 \u0644\u0627\u0633\u062a\u0626\u062c\u0627\u0631 \u0633\u064a\u0627\u0631\u0627\u062a\u0646\u0627.",
+        faqDeposit: "\u0645\u0637\u0644\u0648\u0628 \u062a\u0623\u0645\u064a\u0646 \u064a\u062a\u0631\u0627\u0648\u062d \u0628\u064a\u0646 1000$ \u0625\u0644\u0649 5000$ \u062d\u0633\u0628 \u0627\u0644\u0633\u064a\u0627\u0631\u0627\u062a.",
+        faqInsurance: "\u0627\u0644\u062a\u0623\u0645\u064a\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 \u0627\u0644\u0643\u0627\u0645\u0644 \u0645\u062a\u0636\u0645\u0646 \u0641\u064a \u062c\u0645\u064a\u0639 \u0627\u0644\u0625\u064a\u062c\u0627\u0631\u0627\u062a.",
+        faqDelivery: "\u0646\u0639\u0645\u060c \u0646\u0642\u062f\u0645 \u062e\u062f\u0645\u0629 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u062d\u062a\u0649 \u0628\u0627\u0628 \u0627\u0644\u0645\u0646\u0632\u0644 \u0636\u0645\u0646 \u0645\u0633\u0627\u0641\u0629 50 \u0645\u064a\u0644\u0627\u064b.",
+        faqSupport: "\u064a\u0631\u062c\u0649 \u0627\u0644\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0639\u0644\u0649 info@arangeexotics.com \u0623\u0648 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0640 (555) 123-4567."
     }
 };
+
+// ===== API CONFIGURATION =====
+const API_BASE = 'api';
 
 let currentLang = 'en';
 let currentFontSize = 2;
 let isLoggedIn = false;
 let currentUser = null;
 
+// ===== API HELPER =====
+async function apiCall(endpoint, options = {}) {
+    try {
+        const url = `${API_BASE}/${endpoint}`;
+        const config = {
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            ...options
+        };
+        const response = await fetch(url, config);
+        const data = await response.json();
+        if (!response.ok) {
+            throw { status: response.status, ...data };
+        }
+        return data;
+    } catch (err) {
+        if (err.status) throw err;
+        console.warn(`API call to ${endpoint} failed (server may be offline):`, err.message);
+        throw { offline: true, message: 'API server is not available' };
+    }
+}
+
 // ===== INITIALIZATION =====
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    // Try to load cars from the API, fall back to hardcoded data
+    await loadCarsFromAPI();
     renderCars(cars);
     setupEventListeners();
     updateNavOnScroll();
+    // Try to restore user session
+    await restoreSession();
 });
+
+// ===== LOAD CARS FROM API =====
+async function loadCarsFromAPI() {
+    try {
+        const apiCars = await apiCall('cars/index.php');
+        if (Array.isArray(apiCars) && apiCars.length > 0) {
+            // Map API car data to the frontend format, merging with local data for images/extras
+            apiCars.forEach(apiCar => {
+                // Try to find a matching local car by name
+                const existingIndex = cars.findIndex(c =>
+                    c.name.toLowerCase().includes(apiCar.model.toLowerCase()) ||
+                    apiCar.model.toLowerCase().includes(c.name.toLowerCase())
+                );
+                if (existingIndex !== -1) {
+                    // Update local car with API data (price, specs from DB)
+                    cars[existingIndex].apiId = apiCar.id;
+                    cars[existingIndex].price = parseFloat(apiCar.daily_rate);
+                } else {
+                    // Add new car from API that isn't in local data
+                    cars.push({
+                        id: 100 + parseInt(apiCar.id),
+                        apiId: apiCar.id,
+                        name: apiCar.model,
+                        brand: apiCar.make,
+                        brandKey: apiCar.make.toLowerCase().replace(/\s+/g, '-'),
+                        type: apiCar.category.toLowerCase().includes('suv') ? 'suv' : 'sports',
+                        price: parseFloat(apiCar.daily_rate),
+                        emoji: '🏎️',
+                        image: `api/${apiCar.image_url}`,
+                        color: '#333333',
+                        hp: 0,
+                        speed: 'N/A',
+                        acceleration: 'N/A',
+                        transmission: 'Auto',
+                        seats: 2,
+                        badge: 'API',
+                        desc: `${apiCar.make} ${apiCar.model} — ${apiCar.engine_specs}`
+                    });
+                }
+            });
+            console.log('✅ Cars loaded from API and merged with local data');
+        }
+    } catch (err) {
+        console.log('ℹ️ Using hardcoded car data (API unavailable)');
+    }
+}
+
+// ===== SESSION RESTORE =====
+async function restoreSession() {
+    // Check localStorage first
+    const savedUser = localStorage.getItem('arangeUser');
+    if (savedUser) {
+        try {
+            currentUser = JSON.parse(savedUser);
+            isLoggedIn = true;
+            updateAuthUI();
+        } catch (e) {
+            localStorage.removeItem('arangeUser');
+        }
+    }
+    // Also try the PHP session
+    try {
+        const user = await apiCall('auth/me.php');
+        if (user && user.id) {
+            currentUser = user;
+            isLoggedIn = true;
+            localStorage.setItem('arangeUser', JSON.stringify(user));
+            updateAuthUI();
+        }
+    } catch (err) {
+        // Session not active or API offline — no problem
+    }
+}
 
 // ===== RENDER CARS =====
 function renderCars(carList) {
@@ -595,30 +646,134 @@ function updateTotal(pricePerDay) {
     if (totalPrice) totalPrice.textContent = `$${total.toLocaleString()}`;
 }
 
-function confirmBooking(e, carId) {
+async function confirmBooking(e, carId) {
     e.preventDefault();
     const car = cars.find(c => c.id === carId);
+    if (!car) return;
+
+    const startDate = document.getElementById('pickupDate').value;
+    const endDate = document.getElementById('returnDate').value;
+
+    // Try to create a rental via the API if logged in
+    if (isLoggedIn && car.apiId) {
+        try {
+            const result = await apiCall('rentals/create.php', {
+                method: 'POST',
+                body: JSON.stringify({
+                    car_id: car.apiId,
+                    start_date: startDate,
+                    end_date: endDate
+                })
+            });
+            closeModal('bookingModal');
+            showToast(`Booking confirmed for ${car.brand} ${car.name}! Rental #${result.rental_id} — $${result.total_price.toLocaleString()} for ${result.days_rented} days.`);
+            return;
+        } catch (err) {
+            if (err.status === 401) {
+                closeModal('bookingModal');
+                showToast('Please log in to book a car.');
+                openModal('loginModal');
+                return;
+            }
+            // If API fails for other reasons, fall through to local confirmation
+            console.warn('Rental API failed, using local confirmation:', err);
+        }
+    }
+
     closeModal('bookingModal');
     showToast(`Booking confirmed for ${car.brand} ${car.name}! Check your email for details.`);
 }
 
 // ===== AUTH =====
-function handleLogin(e) {
+async function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('loginEmail').value;
-    isLoggedIn = true;
-    currentUser = { email };
-    closeModal('loginModal');
-    updateAuthUI();
-    showToast(`Welcome back! Logged in as ${email}`);
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+        const user = await apiCall('auth/login.php', {
+            method: 'POST',
+            body: JSON.stringify({ email, password })
+        });
+        isLoggedIn = true;
+        currentUser = user;
+        localStorage.setItem('arangeUser', JSON.stringify(user));
+        closeModal('loginModal');
+        updateAuthUI();
+        showToast(`Welcome back, ${user.full_name || email}!`);
+    } catch (err) {
+        if (err.offline) {
+            // Fallback: mock login when API is unavailable
+            isLoggedIn = true;
+            currentUser = { email, full_name: email.split('@')[0] };
+            localStorage.setItem('arangeUser', JSON.stringify(currentUser));
+            closeModal('loginModal');
+            updateAuthUI();
+            showToast(`Welcome back! Logged in as ${email} (offline mode)`);
+        } else {
+            showToast(err.error || 'Login failed. Please check your credentials.');
+        }
+    }
 }
 
-function handleSignup(e) {
+async function handleSignup(e) {
     e.preventDefault();
-    closeModal('signupModal');
-    showToast('Account created successfully! Welcome to A-Range Exotics.');
-    isLoggedIn = true;
-    updateAuthUI();
+    const firstName = document.getElementById('signupFirstName').value;
+    const lastName = document.getElementById('signupLastName').value;
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+    if (password !== confirmPassword) {
+        showToast('Passwords do not match!');
+        return;
+    }
+
+    const full_name = `${firstName} ${lastName}`.trim();
+
+    try {
+        const user = await apiCall('auth/register.php', {
+            method: 'POST',
+            body: JSON.stringify({ full_name, email, password })
+        });
+        isLoggedIn = true;
+        currentUser = user;
+        localStorage.setItem('arangeUser', JSON.stringify(user));
+        closeModal('signupModal');
+        updateAuthUI();
+        showToast(`Account created! Welcome, ${user.full_name || firstName}!`);
+    } catch (err) {
+        if (err.offline) {
+            // Fallback: mock signup when API is unavailable
+            isLoggedIn = true;
+            currentUser = { full_name, email };
+            localStorage.setItem('arangeUser', JSON.stringify(currentUser));
+            closeModal('signupModal');
+            updateAuthUI();
+            showToast(`Account created! Welcome, ${firstName}! (offline mode)`);
+        } else {
+            showToast(err.error || 'Signup failed. Please try again.');
+        }
+    }
+}
+
+async function handleLogout() {
+    try {
+        await apiCall('auth/logout.php', { method: 'POST' });
+    } catch (err) {
+        // Logout locally even if API fails
+    }
+    isLoggedIn = false;
+    currentUser = null;
+    localStorage.removeItem('arangeUser');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    loginBtn.textContent = 'Log In';
+    loginBtn.onclick = () => openModal('loginModal');
+    signupBtn.textContent = 'Sign Up';
+    signupBtn.className = 'btn-primary';
+    signupBtn.onclick = () => openModal('signupModal');
+    showToast('Logged out successfully.');
 }
 
 function updateAuthUI() {
@@ -626,20 +781,12 @@ function updateAuthUI() {
     const signupBtn = document.getElementById('signupBtn');
 
     if (isLoggedIn) {
-        loginBtn.textContent = 'My Account';
+        const displayName = currentUser?.full_name || currentUser?.email || 'User';
+        loginBtn.textContent = displayName;
         loginBtn.onclick = () => showToast('Account dashboard coming soon!');
         signupBtn.textContent = 'Log Out';
         signupBtn.className = 'btn-outline';
-        signupBtn.onclick = () => {
-            isLoggedIn = false;
-            currentUser = null;
-            loginBtn.textContent = 'Log In';
-            loginBtn.onclick = () => openModal('loginModal');
-            signupBtn.textContent = 'Sign Up';
-            signupBtn.className = 'btn-primary';
-            signupBtn.onclick = () => openModal('signupModal');
-            showToast('Logged out successfully.');
-        };
+        signupBtn.onclick = handleLogout;
     }
 }
 
@@ -1055,9 +1202,36 @@ function openCheckout() {
     openModal('checkoutModal');
 }
 
-function placeOrder(e) {
+async function placeOrder(e) {
     e.preventDefault();
     const t = translations[currentLang];
+
+    // Try to create rentals via the API for each cart item
+    if (isLoggedIn) {
+        let allSuccess = true;
+        for (const item of cart) {
+            const car = cars.find(c => c.id === item.carId);
+            if (car && car.apiId) {
+                try {
+                    await apiCall('rentals/create.php', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            car_id: car.apiId,
+                            start_date: item.pickupDate,
+                            end_date: item.returnDate
+                        })
+                    });
+                } catch (err) {
+                    console.warn(`Failed to create rental for ${car.name}:`, err);
+                    allSuccess = false;
+                }
+            }
+        }
+        if (!allSuccess) {
+            console.log('Some rentals may not have been saved to the database.');
+        }
+    }
+
     cart = [];
     saveCart();
     renderCart();
@@ -1072,3 +1246,71 @@ function showToast(message) {
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
 }
+
+// ===== CHATBOT =====
+function toggleChatbot() {
+    const win = document.getElementById('chatbotWindow');
+    win.classList.toggle('active');
+    
+    // Initialize quick replies if not done already
+    const repliesContainer = document.getElementById('chatbotQuickReplies');
+    if (repliesContainer.innerHTML.trim() === '<!-- Populated by JS -->') {
+        renderQuickReplies();
+    }
+}
+
+function renderQuickReplies() {
+    const t = translations[currentLang];
+    const repliesContainer = document.getElementById('chatbotQuickReplies');
+    
+    const queries = [
+        { label: currentLang === 'es' ? 'Requisitos de edad' : currentLang === 'ar' ? '\u0645\u062a\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0639\u0645\u0631' : 'Age Requirements', key: 'faqAge' },
+        { label: currentLang === 'es' ? 'Dep\u00f3sito requerido' : currentLang === 'ar' ? '\u0627\u0644\u0648\u062f\u064a\u0639\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629' : 'Deposit Required', key: 'faqDeposit' },
+        { label: currentLang === 'es' ? 'Seguro' : currentLang === 'ar' ? '\u0627\u0644\u062a\u0623\u0645\u064a\u0646' : 'Insurance', key: 'faqInsurance' },
+        { label: currentLang === 'es' ? 'Entrega' : currentLang === 'ar' ? '\u0627\u0644\u062a\u0648\u0635\u064a\u0644' : 'Delivery', key: 'faqDelivery' },
+        { label: currentLang === 'es' ? 'Contacto' : currentLang === 'ar' ? '\u0627\u062a\u0635\u0644 \u0628\u0646\u0627' : 'Contact Support', key: 'faqSupport' }
+    ];
+    
+    repliesContainer.innerHTML = queries.map(q => 
+        `<button class="quick-reply-btn" onclick="handleQuickReply('${q.label}', '${q.key}')">${q.label}</button>`
+    ).join('');
+}
+
+function sendChatMessage(text, isUser = false) {
+    const msgs = document.getElementById('chatbotMessages');
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `chat-msg ${isUser ? 'user-msg' : 'bot-msg'}`;
+    const p = document.createElement('p');
+    p.textContent = text;
+    msgDiv.appendChild(p);
+    msgs.appendChild(msgDiv);
+    
+    msgs.scrollTop = msgs.scrollHeight;
+}
+
+function handleQuickReply(clickedText, faqKey) {
+    const t = translations[currentLang];
+    
+    // User message
+    sendChatMessage(clickedText, true);
+    
+    // Hide quick replies temporarily
+    const repliesContainer = document.getElementById('chatbotQuickReplies');
+    repliesContainer.style.display = 'none';
+    
+    // Bot reply after delay
+    setTimeout(() => {
+        sendChatMessage(t[faqKey]);
+        repliesContainer.style.display = 'flex';
+    }, 600);
+}
+
+// Re-render quick replies when language changes
+const originalSetLanguage = setLanguage;
+setLanguage = function(lang) {
+    originalSetLanguage(lang);
+    const repliesContainer = document.getElementById('chatbotQuickReplies');
+    if (repliesContainer && repliesContainer.innerHTML.trim() !== '<!-- Populated by JS -->') {
+        renderQuickReplies();
+    }
+};
