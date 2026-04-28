@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__) . '/db_config.php';
+require_once dirname(__DIR__) . '/utils.php';
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -14,59 +15,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['error' => 'Method not allowed']);
-    exit;
+    send_json(['error' => 'Method not allowed'], 405);
 }
 
 $data = json_decode(file_get_contents("php://input"), true) ?? $_POST;
 
-$full_name = trim($data['full_name'] ?? '');
-$email = trim($data['email'] ?? '');
-$password = $data['password'] ?? '';
-
-// Sanitize inputs
-$full_name = htmlspecialchars($full_name, ENT_QUOTES, 'UTF-8');
-$email = filter_var($email, FILTER_SANITIZE_EMAIL);
+$full_name = sanitize_input($data['full_name'] ?? '');
+$email     = sanitize_input($data['email'] ?? '');
+$password  = $data['password'] ?? '';
 
 if (!$full_name || !$email || !$password) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Please fill in all fields.']);
-    exit;
+    send_json(['error' => 'Please fill in all fields.'], 400);
 }
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Invalid email format.']);
-    exit;
+    send_json(['error' => 'Invalid email format.'], 400);
+}
+
+if (strlen($password) < 6) {
+    send_json(['error' => 'Password must be at least 6 characters.'], 400);
 }
 
 try {
-    // Check if email already exists
     $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
     $stmt->execute([$email]);
     if ($stmt->fetch()) {
-        http_response_code(409);
-        echo json_encode(['error' => 'Email already registered.']);
-        exit;
+        send_json(['error' => 'Email already registered.'], 409);
     }
 
     $password_hash = password_hash($password, PASSWORD_BCRYPT);
 
-    $stmt = $pdo->prepare("INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)");
+    // Public signups are always 'user' — admin accounts are seeded separately.
+    $stmt = $pdo->prepare(
+        "INSERT INTO users (full_name, email, password_hash, role)
+         VALUES (?, ?, ?, 'user')"
+    );
     $stmt->execute([$full_name, $email, $password_hash]);
 
     $user_id = $pdo->lastInsertId();
 
-    $_SESSION['user_id'] = $user_id;
-    $_SESSION['email'] = $email;
+    $_SESSION['user_id']   = $user_id;
+    $_SESSION['email']     = $email;
     $_SESSION['full_name'] = $full_name;
+    $_SESSION['role']      = 'user';
 
-    http_response_code(201);
-    echo json_encode(['id' => $user_id, 'full_name' => $full_name, 'email' => $email]);
+    send_json([
+        'id'        => $user_id,
+        'full_name' => $full_name,
+        'email'     => $email,
+        'role'      => 'user'
+    ], 201);
+} catch (Exception $e) {
+    send_json(['error' => 'Server error: ' . $e->getMessage()], 500);
 }
-catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Server error: ' . $e->getMessage()]);
-}
-?>

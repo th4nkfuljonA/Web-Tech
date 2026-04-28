@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A-Range Exotics | Luxury & Exotic Car Rentals</title>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
@@ -20,6 +20,7 @@
                 <li><a href="#showroom" class="nav-link" data-section="showroom">Showroom</a></li>
                 <li><a href="#about" class="nav-link" data-section="about">About</a></li>
                 <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
+                <li id="adminNavItem" style="display:none;"><a href="#admin-portal" class="nav-link admin-link" data-section="admin-portal"><i class="fas fa-user-shield"></i> Admin Portal</a></li>
             </ul>
             <div class="nav-actions">
                 <button class="btn-accessibility" id="accessibilityBtn" title="Accessibility Options">
@@ -150,6 +151,137 @@
         </div>
     </section>
 
+    <!-- Admin Portal Section (hidden until an admin logs in) -->
+    <section id="admin-portal" class="section admin-section" style="display:none;">
+        <div class="container">
+            <h2 class="section-title"><i class="fas fa-user-shield"></i> <span class="gold">Admin</span> Portal</h2>
+            <p class="section-subtitle">Manage the A-Range Exotics fleet. Only visible to administrators.</p>
+
+            <!-- Add New Car -->
+            <div class="admin-card">
+                <h3><i class="fas fa-plus-circle"></i> Add a New Car</h3>
+                <form id="addCarForm" class="admin-form" onsubmit="handleAddCar(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Make</label>
+                            <input type="text" id="newCarMake" required placeholder="Bugatti">
+                        </div>
+                        <div class="form-group">
+                            <label>Model</label>
+                            <input type="text" id="newCarModel" required placeholder="Chiron">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" id="newCarCategory" required placeholder="Hypercar">
+                        </div>
+                        <div class="form-group">
+                            <label>Daily Rate (USD)</label>
+                            <input type="number" id="newCarRate" required min="1" step="0.01" placeholder="3500">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Engine Specs</label>
+                        <input type="text" id="newCarSpecs" required placeholder="1500 HP | Quad-Turbo W16">
+                    </div>
+                    <div class="form-group">
+                        <label>Image Filename (in /api or full URL)</label>
+                        <input type="text" id="newCarImage" required placeholder="bugatti-chiron.jpg">
+                    </div>
+                    <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add Car to Fleet</button>
+                </form>
+            </div>
+
+            <!-- Fleet Table + Comparison Tool -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-car"></i> Current Fleet</h3>
+                    <div class="admin-toolbar">
+                        <span id="compareCount" class="compare-count">0 selected</span>
+                        <button class="btn-outline btn-sm" onclick="openCompareModal()" id="compareBtn" disabled>
+                            <i class="fas fa-balance-scale"></i> Compare
+                        </button>
+                        <button class="btn-outline btn-sm" onclick="refreshAdminCars()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="admin-table-wrapper">
+                    <table class="admin-table" id="adminCarsTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="adminSelectAll" disabled title="Use individual checkboxes"></th>
+                                <th>ID</th>
+                                <th>Make</th>
+                                <th>Model</th>
+                                <th>Category</th>
+                                <th>Daily Rate</th>
+                                <th>Engine Specs</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCarsTbody">
+                            <tr><td colspan="8" class="admin-empty">Loading fleet&hellip;</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="admin-hint-text"><i class="fas fa-info-circle"></i> Tick exactly two cars and click <strong>Compare</strong> to see them side-by-side.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Edit Car Modal -->
+    <div class="modal-overlay" id="editCarModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('editCarModal')">&times;</button>
+            <h2>Edit Car</h2>
+            <p class="modal-subtitle">Update fleet details</p>
+            <form id="editCarForm" onsubmit="handleEditCar(event)">
+                <input type="hidden" id="editCarId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Make</label>
+                        <input type="text" id="editCarMake" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <input type="text" id="editCarModel" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="editCarCategory" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Daily Rate (USD)</label>
+                        <input type="number" id="editCarRate" required min="1" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Engine Specs</label>
+                    <input type="text" id="editCarSpecs" required>
+                </div>
+                <div class="form-group">
+                    <label>Image Filename / URL</label>
+                    <input type="text" id="editCarImage" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Compare Cars Modal -->
+    <div class="modal-overlay" id="compareModal">
+        <div class="modal modal-lg">
+            <button class="modal-close" onclick="closeModal('compareModal')">&times;</button>
+            <h2><i class="fas fa-balance-scale"></i> Side-by-Side Comparison</h2>
+            <p class="modal-subtitle">Quickly evaluate two cars in your fleet</p>
+            <div id="compareContent"><!-- Populated by JS --></div>
+        </div>
+    </div>
+
     <!-- About Section -->
     <section id="about" class="section about-section">
         <div class="container">
@@ -276,6 +408,14 @@
                 <button type="submit" class="btn-primary btn-full" data-i18n="loginBtn">Log In</button>
             </form>
             <p class="modal-switch" data-i18n="noAccount">Don't have an account? <a href="#" onclick="switchModal('loginModal','signupModal')">Sign Up</a></p>
+            <div class="admin-hint">
+                <i class="fas fa-user-shield"></i>
+                <div>
+                    <strong>Admin demo:</strong>
+                    <code>admin@arangeexotics.com</code> / <code>admin123</code>
+                    <button type="button" class="admin-hint-fill" onclick="fillAdminCredentials()">Fill</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -389,6 +529,6 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast"></div>
 
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>

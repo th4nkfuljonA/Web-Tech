@@ -14,13 +14,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 if (isset($_SESSION['user_id'])) {
     echo json_encode([
-        'id' => $_SESSION['user_id'],
-        'full_name' => $_SESSION['full_name'],
-        'email' => $_SESSION['email']
+        'id'        => $_SESSION['user_id'],
+        'full_name' => $_SESSION['full_name'] ?? '',
+        'email'     => $_SESSION['email'] ?? '',
+        'role'      => $_SESSION['role'] ?? 'user'
     ]);
-}
-else {
+} else {
     http_response_code(401);
     echo json_encode(['error' => 'Not authenticated']);
 }
-?>

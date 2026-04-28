@@ -700,12 +700,21 @@ async function handleLogin(e) {
         localStorage.setItem('arangeUser', JSON.stringify(user));
         closeModal('loginModal');
         updateAuthUI();
-        showToast(`Welcome back, ${user.full_name || email}!`);
+        if (user.role === 'admin') {
+            showToast(`Welcome, ${user.full_name || email}! Admin Portal unlocked.`);
+            // Auto-scroll to the portal so admins see it immediately.
+            setTimeout(() => {
+                const portal = document.getElementById('admin-portal');
+                if (portal) portal.scrollIntoView({ behavior: 'smooth' });
+            }, 300);
+        } else {
+            showToast(`Welcome back, ${user.full_name || email}!`);
+        }
     } catch (err) {
         if (err.offline) {
-            // Fallback: mock login when API is unavailable
+            // Fallback: mock login when API is unavailable. No admin role granted.
             isLoggedIn = true;
-            currentUser = { email, full_name: email.split('@')[0] };
+            currentUser = { email, full_name: email.split('@')[0], role: 'user' };
             localStorage.setItem('arangeUser', JSON.stringify(currentUser));
             closeModal('loginModal');
             updateAuthUI();
@@ -714,6 +723,16 @@ async function handleLogin(e) {
             showToast(err.error || 'Login failed. Please check your credentials.');
         }
     }
+}
+
+// Pre-fill the login form with the demo admin credentials. Wired up to the
+// "Fill" button inside the admin hint shown in the login modal.
+function fillAdminCredentials() {
+    const e = document.getElementById('loginEmail');
+    const p = document.getElementById('loginPassword');
+    if (e) e.value = 'admin@arangeexotics.com';
+    if (p) p.value = 'admin123';
+    if (e) e.focus();
 }
 
 async function handleSignup(e) {
@@ -773,6 +792,7 @@ async function handleLogout() {
     signupBtn.textContent = 'Sign Up';
     signupBtn.className = 'btn-primary';
     signupBtn.onclick = () => openModal('signupModal');
+    updateAdminAccessUI();
     showToast('Logged out successfully.');
 }
 
@@ -787,6 +807,28 @@ function updateAuthUI() {
         signupBtn.textContent = 'Log Out';
         signupBtn.className = 'btn-outline';
         signupBtn.onclick = handleLogout;
+    }
+    updateAdminAccessUI();
+}
+
+// Show or hide the Admin Portal nav link & section based on the current
+// session role. Acts as the client-side counterpart to require_admin() on
+// the server — a malicious user could still call the API directly, but the
+// PHP endpoints will reject any non-admin request.
+function updateAdminAccessUI() {
+    const navItem = document.getElementById('adminNavItem');
+    const portal = document.getElementById('admin-portal');
+    const isAdmin = !!(isLoggedIn && currentUser && currentUser.role === 'admin');
+
+    if (navItem) navItem.style.display = isAdmin ? '' : 'none';
+    if (portal) portal.style.display = isAdmin ? '' : 'none';
+
+    if (isAdmin) {
+        loadAdminCars();
+    } else {
+        // Reset comparison selection when access is revoked.
+        compareSelection = [];
+        updateCompareToolbar();
     }
 }
 
@@ -1314,3 +1356,265 @@ setLanguage = function(lang) {
         renderQuickReplies();
     }
 };
+
+/* =============================================
+   ADMIN PORTAL  (Saeed — Security & Admin)
+   ---------------------------------------------
+   Restricted CRUD over /api/cars/* + a side-by-
+   side comparison tool. All write endpoints are
+   guarded server-side by require_admin() in
+   api/utils.php; the UI here only mirrors that.
+   ============================================= */
+
+// Local cache of cars as known to the server (the canonical /api/cars list,
+// not the merged frontend `cars` array). This is what the admin table renders.
+let adminCars = [];
+let compareSelection = []; // array of car ids (max 2)
+
+async function refreshAdminCars() {
+    await loadAdminCars(true);
+    showToast('Fleet refreshed.');
+}
+
+async function loadAdminCars(force = false) {
+    const tbody = document.getElementById('adminCarsTbody');
+    if (!tbody) return;
+
+    try {
+        const list = await apiCall('cars/index.php');
+        adminCars = Array.isArray(list) ? list : [];
+        renderAdminCars();
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="admin-empty">
+            ${err.offline ? 'API offline — cannot load fleet from the database.' : (err.error || 'Failed to load fleet.')}
+        </td></tr>`;
+    }
+}
+
+function renderAdminCars() {
+    const tbody = document.getElementById('adminCarsTbody');
+    if (!tbody) return;
+
+    if (adminCars.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="admin-empty">No cars in the fleet yet. Add one above.</td></tr>`;
+        updateCompareToolbar();
+        return;
+    }
+
+    tbody.innerHTML = adminCars.map(car => {
+        const id = parseInt(car.id, 10);
+        const checked = compareSelection.includes(id) ? 'checked' : '';
+        const rate = parseFloat(car.daily_rate);
+        return `
+            <tr data-car-id="${id}">
+                <td>
+                    <input type="checkbox" class="admin-compare-cb" data-id="${id}" ${checked}
+                           onchange="toggleCompareSelection(${id}, this.checked)">
+                </td>
+                <td>${id}</td>
+                <td>${escapeHtml(car.make)}</td>
+                <td>${escapeHtml(car.model)}</td>
+                <td>${escapeHtml(car.category)}</td>
+                <td>$${rate.toLocaleString()}</td>
+                <td class="admin-specs-cell">${escapeHtml(car.engine_specs)}</td>
+                <td class="admin-actions">
+                    <button class="btn-outline btn-sm" onclick="openEditCarModal(${id})" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-danger btn-sm" onclick="handleDeleteCar(${id})" title="Delete">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    updateCompareToolbar();
+}
+
+// Defensive HTML escaping for any value rendered into innerHTML on the admin
+// table. Server-side sanitization is the primary defense; this is belt &
+// braces for values that pre-date the sanitization layer.
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function handleAddCar(e) {
+    e.preventDefault();
+    const payload = {
+        make:         document.getElementById('newCarMake').value,
+        model:        document.getElementById('newCarModel').value,
+        category:     document.getElementById('newCarCategory').value,
+        daily_rate:   document.getElementById('newCarRate').value,
+        engine_specs: document.getElementById('newCarSpecs').value,
+        image_url:    document.getElementById('newCarImage').value
+    };
+
+    try {
+        const created = await apiCall('cars/create.php', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        showToast(`Added ${created.make} ${created.model} to the fleet.`);
+        document.getElementById('addCarForm').reset();
+        await loadAdminCars();
+    } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+            showToast('Admin access required.');
+        } else {
+            showToast(err.error || 'Failed to add car.');
+        }
+    }
+}
+
+function openEditCarModal(carId) {
+    const car = adminCars.find(c => parseInt(c.id, 10) === carId);
+    if (!car) return;
+    document.getElementById('editCarId').value      = car.id;
+    document.getElementById('editCarMake').value    = car.make;
+    document.getElementById('editCarModel').value   = car.model;
+    document.getElementById('editCarCategory').value = car.category;
+    document.getElementById('editCarRate').value    = car.daily_rate;
+    document.getElementById('editCarSpecs').value   = car.engine_specs;
+    document.getElementById('editCarImage').value   = car.image_url;
+    openModal('editCarModal');
+}
+
+async function handleEditCar(e) {
+    e.preventDefault();
+    const id = parseInt(document.getElementById('editCarId').value, 10);
+    if (!id) return;
+
+    const payload = {
+        id,
+        make:         document.getElementById('editCarMake').value,
+        model:        document.getElementById('editCarModel').value,
+        category:     document.getElementById('editCarCategory').value,
+        daily_rate:   document.getElementById('editCarRate').value,
+        engine_specs: document.getElementById('editCarSpecs').value,
+        image_url:    document.getElementById('editCarImage').value
+    };
+
+    try {
+        await apiCall('cars/update.php', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        closeModal('editCarModal');
+        showToast('Car updated.');
+        await loadAdminCars();
+    } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+            showToast('Admin access required.');
+        } else {
+            showToast(err.error || 'Failed to update car.');
+        }
+    }
+}
+
+async function handleDeleteCar(carId) {
+    const car = adminCars.find(c => parseInt(c.id, 10) === carId);
+    const label = car ? `${car.make} ${car.model}` : `car #${carId}`;
+    if (!confirm(`Are you sure you want to delete ${label}? This cannot be undone.`)) {
+        return;
+    }
+    try {
+        await apiCall('cars/delete.php', {
+            method: 'POST',
+            body: JSON.stringify({ id: carId })
+        });
+        compareSelection = compareSelection.filter(id => id !== carId);
+        showToast(`${label} removed from the fleet.`);
+        await loadAdminCars();
+    } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+            showToast('Admin access required.');
+        } else {
+            showToast(err.error || 'Failed to delete car.');
+        }
+    }
+}
+
+// ----- Comparison tool -----
+
+function toggleCompareSelection(carId, isChecked) {
+    if (isChecked) {
+        if (compareSelection.length >= 2) {
+            // Cap selection at 2; uncheck the box the user just ticked.
+            const cb = document.querySelector(`.admin-compare-cb[data-id="${carId}"]`);
+            if (cb) cb.checked = false;
+            showToast('Pick exactly two cars to compare. Untick one first.');
+            return;
+        }
+        if (!compareSelection.includes(carId)) compareSelection.push(carId);
+    } else {
+        compareSelection = compareSelection.filter(id => id !== carId);
+    }
+    updateCompareToolbar();
+}
+
+function updateCompareToolbar() {
+    const countEl = document.getElementById('compareCount');
+    const btn = document.getElementById('compareBtn');
+    if (countEl) countEl.textContent = `${compareSelection.length} selected`;
+    if (btn) btn.disabled = compareSelection.length !== 2;
+}
+
+function openCompareModal() {
+    if (compareSelection.length !== 2) {
+        showToast('Select exactly two cars to compare.');
+        return;
+    }
+    const [a, b] = compareSelection.map(id =>
+        adminCars.find(c => parseInt(c.id, 10) === id)
+    );
+    if (!a || !b) {
+        showToast('Selected cars are no longer available.');
+        return;
+    }
+
+    const rateA = parseFloat(a.daily_rate);
+    const rateB = parseFloat(b.daily_rate);
+    const diff = Math.abs(rateA - rateB);
+    const cheaper = rateA < rateB ? a : b;
+
+    const row = (label, valA, valB) => `
+        <tr>
+            <th>${escapeHtml(label)}</th>
+            <td>${escapeHtml(String(valA))}</td>
+            <td>${escapeHtml(String(valB))}</td>
+        </tr>`;
+
+    document.getElementById('compareContent').innerHTML = `
+        <div class="compare-grid">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>${escapeHtml(a.make)} ${escapeHtml(a.model)}</th>
+                        <th>${escapeHtml(b.make)} ${escapeHtml(b.model)}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${row('Category',     a.category,                       b.category)}
+                    ${row('Daily Rate',   '$' + rateA.toLocaleString(),     '$' + rateB.toLocaleString())}
+                    ${row('Engine Specs', a.engine_specs,                   b.engine_specs)}
+                    ${row('Car ID',       a.id,                             b.id)}
+                </tbody>
+            </table>
+            <p class="compare-summary">
+                <i class="fas fa-coins"></i>
+                ${rateA === rateB
+                    ? 'Both cars rent for the same daily rate.'
+                    : `<strong>${escapeHtml(cheaper.make)} ${escapeHtml(cheaper.model)}</strong> is $${diff.toLocaleString()}/day cheaper.`}
+            </p>
+        </div>
+    `;
+    openModal('compareModal');
+}

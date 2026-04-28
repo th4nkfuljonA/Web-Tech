@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__) . '/db_config.php';
+require_once dirname(__DIR__) . '/utils.php';
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -14,19 +15,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['error' => 'Method not allowed']);
-    exit;
+    send_json(['error' => 'Method not allowed'], 405);
 }
 
 $data = json_decode(file_get_contents("php://input"), true) ?? $_POST;
-$email = trim($data['email'] ?? '');
+// Sanitize email; password is verified verbatim against the stored hash.
+$email = sanitize_input($data['email'] ?? '');
 $password = $data['password'] ?? '';
 
 if (!$email || !$password) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Please provide email and password.']);
-    exit;
+    send_json(['error' => 'Please provide email and password.'], 400);
 }
 
 try {
@@ -35,19 +33,23 @@ try {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password_hash'])) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['email'] = $user['email'];
-        $_SESSION['full_name'] = $user['full_name'];
+        // Default to 'user' role if column is missing (older DB schemas).
+        $role = $user['role'] ?? 'user';
 
-        echo json_encode(['id' => $user['id'], 'full_name' => $user['full_name'], 'email' => $user['email']]);
+        $_SESSION['user_id']   = $user['id'];
+        $_SESSION['email']     = $user['email'];
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['role']      = $role;
+
+        send_json([
+            'id'        => $user['id'],
+            'full_name' => $user['full_name'],
+            'email'     => $user['email'],
+            'role'      => $role
+        ]);
+    } else {
+        send_json(['error' => 'Invalid credentials.'], 401);
     }
-    else {
-        http_response_code(401);
-        echo json_encode(['error' => 'Invalid credentials.']);
-    }
+} catch (Exception $e) {
+    send_json(['error' => 'Server error: ' . $e->getMessage()], 500);
 }
-catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Server error: ' . $e->getMessage()]);
-}
-?>
