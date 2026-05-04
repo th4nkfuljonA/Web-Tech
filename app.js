@@ -803,7 +803,10 @@ function updateAuthUI() {
     if (isLoggedIn) {
         const displayName = currentUser?.full_name || currentUser?.email || 'User';
         loginBtn.textContent = displayName;
-        loginBtn.onclick = () => showToast('Account dashboard coming soon!');
+        loginBtn.onclick = () => {
+            renderUserDashboard();
+            openModal('userDashboardModal');
+        };
         signupBtn.textContent = 'Log Out';
         signupBtn.className = 'btn-outline';
         signupBtn.onclick = handleLogout;
@@ -1274,11 +1277,50 @@ async function placeOrder(e) {
         }
     }
 
+    // Save to local order history
+    const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+    const orderDate = new Date().toISOString().split('T')[0];
+    const customerEmail = e.target.querySelector('input[type="email"]').value;
+    const customerName = e.target.querySelectorAll('input[type="text"]')[0].value + ' ' + e.target.querySelectorAll('input[type="text"]')[1].value;
+    
+    let orderTotal = 0;
+    const itemsForInvoice = cart.map(item => {
+        const car = cars.find(c => c.id === item.carId);
+        const days = item.days || 1;
+        const itemTotal = days * (car ? car.price : 0);
+        orderTotal += itemTotal;
+        return {
+            carName: car ? `${car.brand} ${car.name}` : 'Unknown Car',
+            days: days,
+            pickupDate: item.pickupDate,
+            returnDate: item.returnDate,
+            location: item.location,
+            pricePerDay: car ? car.price : 0,
+            itemTotal: itemTotal
+        };
+    });
+
+    const newOrder = {
+        orderId,
+        orderDate,
+        customerName,
+        customerEmail,
+        items: itemsForInvoice,
+        total: orderTotal
+    };
+
+    let userOrders = JSON.parse(localStorage.getItem('arangeOrders') || '[]');
+    userOrders.push(newOrder);
+    localStorage.setItem('arangeOrders', JSON.stringify(userOrders));
+
+    // Render Invoice
+    renderInvoice(newOrder);
+
     cart = [];
     saveCart();
     renderCart();
     closeModal('checkoutModal');
-    showToast(t.orderPlaced);
+    openModal('invoiceModal');
 }
 
 // ===== TOAST =====
@@ -1617,4 +1659,103 @@ function openCompareModal() {
         </div>
     `;
     openModal('compareModal');
+}
+
+/* =============================================
+   USER DASHBOARD & INVOICE
+   ============================================= */
+
+function renderUserDashboard() {
+    const content = document.getElementById('userDashboardContent');
+    let userOrders = JSON.parse(localStorage.getItem('arangeOrders') || '[]');
+    
+    // If we only want orders for the logged-in user, filter by email.
+    if (currentUser && currentUser.email) {
+        userOrders = userOrders.filter(o => o.customerEmail === currentUser.email);
+    }
+    
+    if (userOrders.length === 0) {
+        content.innerHTML = `<div class="dashboard-empty">You have no rental history yet.</div>`;
+        return;
+    }
+
+    // Sort by most recent first
+    userOrders.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+
+    content.innerHTML = userOrders.map(order => `
+        <div class="rental-card">
+            <div class="rental-card-info">
+                <h4>Order #${order.orderId}</h4>
+                <p>Date: ${order.orderDate}</p>
+                <p>Items: ${order.items.map(i => i.carName).join(', ')}</p>
+            </div>
+            <div class="rental-card-total">
+                $${order.total.toLocaleString()}
+                <br>
+                <button class="btn-outline btn-sm" onclick='viewInvoiceFromDashboard(${JSON.stringify(order)})' style="margin-top: 8px;">View Receipt</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+window.viewInvoiceFromDashboard = function(order) {
+    renderInvoice(order);
+    closeModal('userDashboardModal');
+    openModal('invoiceModal');
+};
+
+function renderInvoice(order) {
+    const content = document.getElementById('invoiceContent');
+    
+    const itemsHtml = order.items.map(item => `
+        <tr>
+            <td>
+                <strong>${item.carName}</strong><br>
+                <small>${item.pickupDate} to ${item.returnDate} (${item.location})</small>
+            </td>
+            <td>${item.days}</td>
+            <td>$${item.pricePerDay.toLocaleString()}</td>
+            <td>$${item.itemTotal.toLocaleString()}</td>
+        </tr>
+    `).join('');
+
+    content.innerHTML = `
+        <div class="invoice-header">
+            <div class="logo-text">&#9830; A-RANGE <span>EXOTICS</span></div>
+            <div class="invoice-details">
+                <strong>INVOICE</strong><br>
+                Order #: ${order.orderId}<br>
+                Date: ${order.orderDate}
+            </div>
+        </div>
+        
+        <div class="invoice-customer">
+            <strong>Billed To:</strong><br>
+            ${order.customerName}<br>
+            ${order.customerEmail}
+        </div>
+        
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Days</th>
+                    <th>Rate</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${itemsHtml}
+            </tbody>
+        </table>
+        
+        <div class="invoice-total">
+            Total Amount: $${order.total.toLocaleString()}
+        </div>
+        <p style="text-align:center; font-size: 0.8rem; color: #888; margin-top: 30px;">Thank you for your business!</p>
+    `;
+}
+
+function printInvoice() {
+    window.print();
 }

@@ -2544,3 +2544,132 @@ footer {
     .admin-card { padding: 18px; }
     .compare-table tbody th { width: auto; }
 }
+
+/* =============================================
+   INVOICE AND DASHBOARD STYLES
+   ============================================= */
+.dashboard-content {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.dashboard-empty {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 0;
+    font-style: italic;
+}
+
+.rental-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rental-card-info h4 {
+    color: var(--gold);
+    margin-bottom: 4px;
+}
+
+.rental-card-info p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+
+.rental-card-total {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.invoice-container {
+    background: #fff;
+    color: #333;
+    padding: 30px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.invoice-header .logo-text {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #000;
+}
+
+.invoice-header .logo-text span {
+    color: #C9A84C; /* Gold */
+}
+
+.invoice-details {
+    text-align: right;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.invoice-customer {
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.invoice-table th, .invoice-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+.invoice-table th {
+    background: #f9f9f9;
+    color: #333;
+    font-weight: 600;
+}
+
+.invoice-total {
+    text-align: right;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 20px;
+    color: #000;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #invoiceModal, #invoiceModal * {
+        visibility: visible;
+    }
+    #invoiceModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: transparent;
+    }
+    .invoice-actions, .modal-close {
+        display: none !important;
+    }
+}
+
