@@ -181,13 +181,55 @@
                             <input type="number" id="newCarRate" required min="1" step="0.01" placeholder="3500">
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label>Engine Specs</label>
-                        <input type="text" id="newCarSpecs" required placeholder="1500 HP | Quad-Turbo W16">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Engine Specs</label>
+                            <input type="text" id="newCarSpecs" required placeholder="1500 HP | Quad-Turbo W16">
+                        </div>
+                        <div class="form-group">
+                            <label>Image Upload</label>
+                            <input type="file" id="newCarImage" accept="image/*" required style="padding: 10px; background: var(--dark); border: 1px solid #333; border-radius: 4px; width: 100%; color: var(--text);">
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Image Filename (in /api or full URL)</label>
-                        <input type="text" id="newCarImage" required placeholder="bugatti-chiron.jpg">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Horsepower (HP)</label>
+                            <input type="number" id="newCarHp" required min="1" placeholder="1500">
+                        </div>
+                        <div class="form-group">
+                            <label>Top Speed</label>
+                            <input type="text" id="newCarSpeed" required placeholder="261 mph">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Acceleration (0-60)</label>
+                            <input type="text" id="newCarAcceleration" required placeholder="2.3s 0-60">
+                        </div>
+                        <div class="form-group">
+                            <label>Transmission</label>
+                            <input type="text" id="newCarTransmission" required placeholder="7-Speed DCT">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Seats</label>
+                            <input type="number" id="newCarSeats" required min="1" placeholder="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Badge (Optional)</label>
+                            <input type="text" id="newCarBadge" placeholder="Exotic">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 2;">
+                            <label>Description</label>
+                            <textarea id="newCarDesc" required placeholder="Detailed description..." style="width:100%; padding:8px; border:1px solid #333; background:var(--dark); color:var(--text); border-radius:4px;" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Theme Color</label>
+                            <input type="color" id="newCarColor" value="#ff2800" style="height: 48px; padding: 5px; width:100%; border:1px solid #333; background:var(--dark); border-radius:4px;">
+                        </div>
                     </div>
                     <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add Car to Fleet</button>
                 </form>
@@ -259,13 +301,56 @@
                         <input type="number" id="editCarRate" required min="1" step="0.01">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Engine Specs</label>
-                    <input type="text" id="editCarSpecs" required>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Engine Specs</label>
+                        <input type="text" id="editCarSpecs" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Upload (Leave blank to keep current)</label>
+                        <input type="file" id="editCarImage" accept="image/*" style="padding: 10px; background: var(--dark); border: 1px solid #333; border-radius: 4px; width: 100%; color: var(--text);">
+                        <input type="hidden" id="editCarImageOriginal">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Image Filename / URL</label>
-                    <input type="text" id="editCarImage" required>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Horsepower (HP)</label>
+                        <input type="number" id="editCarHp" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Top Speed</label>
+                        <input type="text" id="editCarSpeed" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Acceleration (0-60)</label>
+                        <input type="text" id="editCarAcceleration" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Transmission</label>
+                        <input type="text" id="editCarTransmission" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Seats</label>
+                        <input type="number" id="editCarSeats" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Badge (Optional)</label>
+                        <input type="text" id="editCarBadge">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Description</label>
+                        <textarea id="editCarDesc" required rows="2" style="width:100%; padding:8px; border:1px solid #333; background:var(--dark); color:var(--text); border-radius:4px;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Theme Color</label>
+                        <input type="color" id="editCarColor" style="height: 48px; padding: 5px; width:100%; border:1px solid #333; background:var(--dark); border-radius:4px;">
+                    </div>
                 </div>
                 <button type="submit" class="btn-primary btn-full">Save Changes</button>
             </form>
@@ -385,7 +470,7 @@
             </div>
             <div class="footer-bottom">
                 <p>&copy; 2026 A-Range Exotics. All rights reserved.</p>
-                <p class="team-credit">Built by Jon Avalos, Gerard Padilla & Saeed Alrashdi</p>
+                <p class="team-credit">Built by A-Range Team</p>
             </div>
         </div>
     </footer>
@@ -429,11 +514,11 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label data-i18n="firstName">First Name</label>
-                        <input type="text" id="signupFirstName" required placeholder="Jon">
+                        <input type="text" id="signupFirstName" required placeholder="John">
                     </div>
                     <div class="form-group">
                         <label data-i18n="lastName">Last Name</label>
-                        <input type="text" id="signupLastName" required placeholder="Avalos">
+                        <input type="text" id="signupLastName" required placeholder="Doe">
                     </div>
                 </div>
                 <div class="form-group">

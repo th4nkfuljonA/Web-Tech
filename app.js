@@ -712,13 +712,22 @@ async function handleLogin(e) {
         }
     } catch (err) {
         if (err.offline) {
-            // Fallback: mock login when API is unavailable. No admin role granted.
+            // Fallback: mock login when API is unavailable.
             isLoggedIn = true;
-            currentUser = { email, full_name: email.split('@')[0], role: 'user' };
+            const role = (email === 'admin@arangeexotics.com') ? 'admin' : 'user';
+            currentUser = { email, full_name: email.split('@')[0], role: role };
             localStorage.setItem('arangeUser', JSON.stringify(currentUser));
             closeModal('loginModal');
             updateAuthUI();
-            showToast(`Welcome back! Logged in as ${email} (offline mode)`);
+            if (role === 'admin') {
+                showToast(`Welcome, ${currentUser.full_name}! Admin Portal unlocked (offline mode).`);
+                setTimeout(() => {
+                    const portal = document.getElementById('admin-portal');
+                    if (portal) portal.scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            } else {
+                showToast(`Welcome back! Logged in as ${email} (offline mode)`);
+            }
         } else {
             showToast(err.error || 'Login failed. Please check your credentials.');
         }
@@ -821,14 +830,22 @@ function updateAuthUI() {
 function updateAdminAccessUI() {
     const navItem = document.getElementById('adminNavItem');
     const portal = document.getElementById('admin-portal');
+    const hero = document.getElementById('hero');
+    const about = document.getElementById('about');
     const isAdmin = !!(isLoggedIn && currentUser && currentUser.role === 'admin');
 
     if (navItem) navItem.style.display = isAdmin ? '' : 'none';
     if (portal) portal.style.display = isAdmin ? '' : 'none';
 
     if (isAdmin) {
+        if (portal && hero) {
+            hero.parentNode.insertBefore(portal, hero);
+        }
         loadAdminCars();
     } else {
+        if (portal && about) {
+            about.parentNode.insertBefore(portal, about);
+        }
         // Reset comparison selection when access is revoked.
         compareSelection = [];
         updateCompareToolbar();
@@ -1092,12 +1109,19 @@ function clearCart() {
 function renderCart() {
     const t = translations[currentLang];
     const itemsContainer = document.getElementById('cartItems');
-    const cartEmpty = document.getElementById('cartEmpty');
+    let cartEmpty = document.getElementById('cartEmpty');
     const cartFooter = document.getElementById('cartFooter');
+
+    if (!cartEmpty) {
+        cartEmpty = document.createElement('p');
+        cartEmpty.className = 'cart-empty';
+        cartEmpty.id = 'cartEmpty';
+        cartEmpty.setAttribute('data-i18n', 'cartEmpty');
+        cartEmpty.textContent = t.cartEmpty || 'Your cart is empty';
+    }
 
     if (cart.length === 0) {
         cartEmpty.style.display = 'block';
-        cartEmpty.textContent = t.cartEmpty;
         cartFooter.style.display = 'none';
         itemsContainer.innerHTML = '';
         itemsContainer.appendChild(cartEmpty);
@@ -1108,7 +1132,7 @@ function renderCart() {
     cartFooter.style.display = 'block';
 
     let total = 0;
-    itemsContainer.innerHTML = cart.map(item => {
+    const itemsHtml = cart.map(item => {
         const car = cars.find(c => c.id === item.carId);
         if (!car) return '';
 
@@ -1151,6 +1175,10 @@ function renderCart() {
             </div>
         `;
     }).join('');
+
+    itemsContainer.innerHTML = itemsHtml;
+    // Prevent the empty message from being permanently lost from the DOM
+    itemsContainer.appendChild(cartEmpty);
 
     document.getElementById('cartTotalPrice').textContent = `$${total.toLocaleString()}`;
     saveCart();
@@ -1233,11 +1261,11 @@ function openCheckout() {
             <div class="form-row">
                 <div class="form-group">
                     <label>${t.firstName}</label>
-                    <input type="text" required placeholder="Jon">
+                    <input type="text" required placeholder="John">
                 </div>
                 <div class="form-group">
                     <label>${t.lastName}</label>
-                    <input type="text" required placeholder="Avalos">
+                    <input type="text" required placeholder="Doe">
                 </div>
             </div>
             <button type="submit" class="btn-primary btn-full btn-lg">${t.placeOrder}</button>
@@ -1249,78 +1277,82 @@ function openCheckout() {
 
 async function placeOrder(e) {
     e.preventDefault();
-    const t = translations[currentLang];
+    try {
+        const t = translations[currentLang];
 
-    // Try to create rentals via the API for each cart item
-    if (isLoggedIn) {
-        let allSuccess = true;
-        for (const item of cart) {
-            const car = cars.find(c => c.id === item.carId);
-            if (car && car.apiId) {
-                try {
-                    await apiCall('rentals/create.php', {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            car_id: car.apiId,
-                            start_date: item.pickupDate,
-                            end_date: item.returnDate
-                        })
-                    });
-                } catch (err) {
-                    console.warn(`Failed to create rental for ${car.name}:`, err);
-                    allSuccess = false;
+        // Try to create rentals via the API for each cart item
+        if (isLoggedIn) {
+            let allSuccess = true;
+            for (const item of cart) {
+                const car = cars.find(c => c.id === item.carId);
+                if (car && car.apiId) {
+                    try {
+                        await apiCall('rentals/create.php', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                car_id: car.apiId,
+                                start_date: item.pickupDate,
+                                end_date: item.returnDate
+                            })
+                        });
+                    } catch (err) {
+                        console.warn(`Failed to create rental for ${car.name}:`, err);
+                        allSuccess = false;
+                    }
                 }
             }
+            if (!allSuccess) {
+                console.log('Some rentals may not have been saved to the database.');
+            }
         }
-        if (!allSuccess) {
-            console.log('Some rentals may not have been saved to the database.');
-        }
-    }
 
-    // Save to local order history
-    const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-    const orderDate = new Date().toISOString().split('T')[0];
-    const customerEmail = e.target.querySelector('input[type="email"]').value;
-    const customerName = e.target.querySelectorAll('input[type="text"]')[0].value + ' ' + e.target.querySelectorAll('input[type="text"]')[1].value;
-    
-    let orderTotal = 0;
-    const itemsForInvoice = cart.map(item => {
-        const car = cars.find(c => c.id === item.carId);
-        const days = item.days || 1;
-        const itemTotal = days * (car ? car.price : 0);
-        orderTotal += itemTotal;
-        return {
-            carName: car ? `${car.brand} ${car.name}` : 'Unknown Car',
-            days: days,
-            pickupDate: item.pickupDate,
-            returnDate: item.returnDate,
-            location: item.location,
-            pricePerDay: car ? car.price : 0,
-            itemTotal: itemTotal
+        // Save to local order history
+        const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+        const orderDate = new Date().toISOString().split('T')[0];
+        const customerEmail = e.target.querySelector('input[type="email"]').value;
+        const customerName = e.target.querySelectorAll('input[type="text"]')[0].value + ' ' + e.target.querySelectorAll('input[type="text"]')[1].value;
+        
+        let orderTotal = 0;
+        const itemsForInvoice = cart.map(item => {
+            const car = cars.find(c => c.id === item.carId);
+            const days = item.days || 1;
+            const itemTotal = days * (car ? car.price : 0);
+            orderTotal += itemTotal;
+            return {
+                carName: car ? `${car.brand} ${car.name}` : 'Unknown Car',
+                days: days,
+                pickupDate: item.pickupDate,
+                returnDate: item.returnDate,
+                location: item.location,
+                pricePerDay: car ? car.price : 0,
+                itemTotal: itemTotal
+            };
+        });
+
+        const newOrder = {
+            orderId,
+            orderDate,
+            customerName,
+            customerEmail,
+            items: itemsForInvoice,
+            total: orderTotal
         };
-    });
 
-    const newOrder = {
-        orderId,
-        orderDate,
-        customerName,
-        customerEmail,
-        items: itemsForInvoice,
-        total: orderTotal
-    };
+        let userOrders = JSON.parse(localStorage.getItem('arangeOrders') || '[]');
+        userOrders.push(newOrder);
+        localStorage.setItem('arangeOrders', JSON.stringify(userOrders));
 
-    let userOrders = JSON.parse(localStorage.getItem('arangeOrders') || '[]');
-    userOrders.push(newOrder);
-    localStorage.setItem('arangeOrders', JSON.stringify(userOrders));
+        // Render Invoice
+        renderInvoice(newOrder);
 
-    // Render Invoice
-    renderInvoice(newOrder);
-
-    cart = [];
-    saveCart();
-    renderCart();
-    closeModal('checkoutModal');
-    openModal('invoiceModal');
+        cart = [];
+        saveCart();
+        renderCart();
+        closeModal('checkoutModal');
+        openModal('invoiceModal');
+    } catch (err) {
+        alert("Error placing order: " + err.message + "\n" + err.stack);
+    }
 }
 
 // ===== TOAST =====
@@ -1400,7 +1432,7 @@ setLanguage = function(lang) {
 };
 
 /* =============================================
-   ADMIN PORTAL  (Saeed — Security & Admin)
+   ADMIN PORTAL  (Security & Admin)
    ---------------------------------------------
    Restricted CRUD over /api/cars/* + a side-by-
    side comparison tool. All write endpoints are
@@ -1427,9 +1459,29 @@ async function loadAdminCars(force = false) {
         adminCars = Array.isArray(list) ? list : [];
         renderAdminCars();
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="admin-empty">
-            ${err.offline ? 'API offline — cannot load fleet from the database.' : (err.error || 'Failed to load fleet.')}
-        </td></tr>`;
+        if (err.offline) {
+            // Fallback: use hardcoded cars for the admin portal in offline mode
+            adminCars = cars.map(c => ({
+                id: c.id,
+                make: c.brand,
+                model: c.name,
+                category: c.type,
+                daily_rate: c.price,
+                engine_specs: c.engine_specs || `${c.hp} HP | ${c.speed}`,
+                image_url: c.image,
+                hp: c.hp,
+                speed: c.speed,
+                acceleration: c.acceleration,
+                transmission: c.transmission,
+                seats: c.seats,
+                badge: c.badge || '',
+                desc: c.desc,
+                color: c.color || '#333333'
+            }));
+            renderAdminCars();
+        } else {
+            tbody.innerHTML = `<tr><td colspan="8" class="admin-empty">${err.error || 'Failed to load fleet.'}</td></tr>`;
+        }
     }
 }
 
@@ -1487,15 +1539,39 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
+function getBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+}
+
 async function handleAddCar(e) {
     e.preventDefault();
+
+    let image_url = '';
+    const fileInput = document.getElementById('newCarImage');
+    if (fileInput.files && fileInput.files[0]) {
+        image_url = await getBase64(fileInput.files[0]);
+    }
+
     const payload = {
         make:         document.getElementById('newCarMake').value,
         model:        document.getElementById('newCarModel').value,
         category:     document.getElementById('newCarCategory').value,
         daily_rate:   document.getElementById('newCarRate').value,
         engine_specs: document.getElementById('newCarSpecs').value,
-        image_url:    document.getElementById('newCarImage').value
+        image_url:    image_url,
+        hp:           document.getElementById('newCarHp').value,
+        speed:        document.getElementById('newCarSpeed').value,
+        acceleration: document.getElementById('newCarAcceleration').value,
+        transmission: document.getElementById('newCarTransmission').value,
+        seats:        document.getElementById('newCarSeats').value,
+        badge:        document.getElementById('newCarBadge').value,
+        desc:         document.getElementById('newCarDesc').value,
+        color:        document.getElementById('newCarColor').value
     };
 
     try {
@@ -1507,7 +1583,33 @@ async function handleAddCar(e) {
         document.getElementById('addCarForm').reset();
         await loadAdminCars();
     } catch (err) {
-        if (err.status === 401 || err.status === 403) {
+        if (err.offline) {
+            // Offline fallback: Add to local arrays
+            const newCar = {
+                id: Date.now(),
+                name: payload.model,
+                brand: payload.make,
+                brandKey: payload.make.toLowerCase().replace(/\s+/g, '-'),
+                type: payload.category.toLowerCase(),
+                price: parseFloat(payload.daily_rate),
+                emoji: "🏎️",
+                image: payload.image_url,
+                color: payload.color || '#333',
+                hp: parseInt(payload.hp) || 0,
+                speed: payload.speed,
+                acceleration: payload.acceleration,
+                transmission: payload.transmission,
+                seats: parseInt(payload.seats) || 2,
+                badge: payload.badge,
+                desc: payload.desc,
+                engine_specs: payload.engine_specs
+            };
+            cars.push(newCar);
+            showToast(`Added ${payload.make} ${payload.model} to the fleet (offline mode).`);
+            document.getElementById('addCarForm').reset();
+            loadAdminCars();
+            filterCars();
+        } else if (err.status === 401 || err.status === 403) {
             showToast('Admin access required.');
         } else {
             showToast(err.error || 'Failed to add car.');
@@ -1519,12 +1621,21 @@ function openEditCarModal(carId) {
     const car = adminCars.find(c => parseInt(c.id, 10) === carId);
     if (!car) return;
     document.getElementById('editCarId').value      = car.id;
-    document.getElementById('editCarMake').value    = car.make;
-    document.getElementById('editCarModel').value   = car.model;
-    document.getElementById('editCarCategory').value = car.category;
-    document.getElementById('editCarRate').value    = car.daily_rate;
-    document.getElementById('editCarSpecs').value   = car.engine_specs;
-    document.getElementById('editCarImage').value   = car.image_url;
+    document.getElementById('editCarMake').value    = car.make || '';
+    document.getElementById('editCarModel').value   = car.model || '';
+    document.getElementById('editCarCategory').value = car.category || '';
+    document.getElementById('editCarRate').value    = car.daily_rate || '';
+    document.getElementById('editCarSpecs').value   = car.engine_specs || '';
+    document.getElementById('editCarImage').value   = '';
+    document.getElementById('editCarImageOriginal').value = car.image_url || car.image || '';
+    document.getElementById('editCarHp').value      = car.hp || '';
+    document.getElementById('editCarSpeed').value   = car.speed || '';
+    document.getElementById('editCarAcceleration').value = car.acceleration || '';
+    document.getElementById('editCarTransmission').value = car.transmission || '';
+    document.getElementById('editCarSeats').value   = car.seats || '';
+    document.getElementById('editCarBadge').value   = car.badge || '';
+    document.getElementById('editCarDesc').value    = car.desc || '';
+    document.getElementById('editCarColor').value   = car.color || '#333333';
     openModal('editCarModal');
 }
 
@@ -1533,6 +1644,12 @@ async function handleEditCar(e) {
     const id = parseInt(document.getElementById('editCarId').value, 10);
     if (!id) return;
 
+    let image_url = document.getElementById('editCarImageOriginal').value;
+    const fileInput = document.getElementById('editCarImage');
+    if (fileInput.files && fileInput.files[0]) {
+        image_url = await getBase64(fileInput.files[0]);
+    }
+
     const payload = {
         id,
         make:         document.getElementById('editCarMake').value,
@@ -1540,7 +1657,15 @@ async function handleEditCar(e) {
         category:     document.getElementById('editCarCategory').value,
         daily_rate:   document.getElementById('editCarRate').value,
         engine_specs: document.getElementById('editCarSpecs').value,
-        image_url:    document.getElementById('editCarImage').value
+        image_url:    image_url,
+        hp:           document.getElementById('editCarHp').value,
+        speed:        document.getElementById('editCarSpeed').value,
+        acceleration: document.getElementById('editCarAcceleration').value,
+        transmission: document.getElementById('editCarTransmission').value,
+        seats:        document.getElementById('editCarSeats').value,
+        badge:        document.getElementById('editCarBadge').value,
+        desc:         document.getElementById('editCarDesc').value,
+        color:        document.getElementById('editCarColor').value
     };
 
     try {
@@ -1552,7 +1677,34 @@ async function handleEditCar(e) {
         showToast('Car updated.');
         await loadAdminCars();
     } catch (err) {
-        if (err.status === 401 || err.status === 403) {
+        if (err.offline) {
+            // Offline fallback: Update local arrays
+            const carIndex = cars.findIndex(c => c.id === id);
+            if (carIndex !== -1) {
+                cars[carIndex] = {
+                    ...cars[carIndex],
+                    name: payload.model,
+                    brand: payload.make,
+                    brandKey: payload.make.toLowerCase().replace(/\s+/g, '-'),
+                    type: payload.category.toLowerCase(),
+                    price: parseFloat(payload.daily_rate),
+                    image: payload.image_url,
+                    color: payload.color || '#333',
+                    hp: parseInt(payload.hp) || 0,
+                    speed: payload.speed,
+                    acceleration: payload.acceleration,
+                    transmission: payload.transmission,
+                    seats: parseInt(payload.seats) || 2,
+                    badge: payload.badge,
+                    desc: payload.desc,
+                    engine_specs: payload.engine_specs
+                };
+            }
+            closeModal('editCarModal');
+            showToast('Car updated (offline mode).');
+            loadAdminCars();
+            filterCars();
+        } else if (err.status === 401 || err.status === 403) {
             showToast('Admin access required.');
         } else {
             showToast(err.error || 'Failed to update car.');

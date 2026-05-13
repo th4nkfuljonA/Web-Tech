@@ -2271,7 +2271,7 @@ footer {
 }
 
 /* =============================================
-   ADMIN PORTAL  (Saeed)
+   ADMIN PORTAL
    ============================================= */
 
 .admin-section {
@@ -2673,3 +2673,117 @@ footer {
     }
 }
 
+/* =============================================
+   RESPONSIVE DESIGN (TABLET & MOBILE)
+   ============================================= */
+
+/* TABLET BREAKPOINT (max-width: 992px) */
+@media (max-width: 992px) {
+    .hero-title {
+        font-size: 3.5rem;
+    }
+    .hero-stats {
+        gap: 20px;
+    }
+    .car-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    .admin-dashboard {
+        grid-template-columns: 1fr;
+    }
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+    }
+}
+
+/* MOBILE BREAKPOINT (max-width: 768px) */
+@media (max-width: 768px) {
+    /* Navigation */
+    .hamburger {
+        display: block;
+    }
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: var(--dark-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 20px;
+        z-index: 1000;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .nav-links.open {
+        display: flex;
+    }
+    .nav-links li {
+        margin: 10px 0;
+        text-align: center;
+    }
+    .nav-actions {
+        display: none; /* Hide standard nav actions on mobile */
+    }
+    
+    /* Hero */
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    .hero-desc {
+        font-size: 1rem;
+    }
+    .hero-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    .hero-buttons {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .btn-lg {
+        width: 100%;
+        text-align: center;
+    }
+    
+    /* Showroom & Filters */
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-bar {
+        max-width: 100%;
+        margin-bottom: 10px;
+    }
+    .filter-group {
+        flex-wrap: wrap;
+    }
+    .filter-btn {
+        flex: 1;
+        text-align: center;
+    }
+    
+    /* Admin Portal */
+    .form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .admin-table-wrapper {
+        overflow-x: auto;
+    }
+    
+    /* Modals */
+    .modal {
+        width: 95%;
+        padding: 20px;
+    }
+    
+    /* Footer */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+}
